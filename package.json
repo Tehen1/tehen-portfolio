@@ -13,7 +13,7 @@
     "db:seed": "pnpm --filter @tehen/database db:seed"
   },
   "devDependencies": {
-    "turbo": "latest",
+    "turbo": "2.11.10",
     "typescript": "5.7.3",
     "eslint": "9",
     "prettier": "3",
