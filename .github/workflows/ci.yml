@@ -4,27 +4,37 @@ on:
   push:
     branches: [main]
   pull_request:
-    branches: [main]
+    branches: [main, "security/critical-dependency-patches-20261218"]
 
-env:
-  TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
-  TURBO_TEAM: ${{ vars.TURBO_TEAM }}
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Dependency audit (high severity and above)
         run: pnpm audit --audit-level high
       - run: pnpm turbo run lint build test
       - run: pnpm playwright install --with-deps
-      - run: pnpm test:e2e
+      - name: Run E2E against isolated CI resources
         env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          DATABASE_URL: ${{ secrets.CI_DATABASE_URL }}
+          SUPABASE_URL: ${{ secrets.CI_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.CI_SUPABASE_ANON_KEY }}
+        run: |
+          : "${DATABASE_URL:?CI_DATABASE_URL must point to an isolated test database}"
+          : "${SUPABASE_URL:?CI_SUPABASE_URL must point to an isolated test project}"
+          : "${SUPABASE_ANON_KEY:?CI_SUPABASE_ANON_KEY is required}"
+          pnpm test:e2e

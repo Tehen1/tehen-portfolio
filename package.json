@@ -10,15 +10,17 @@
     "db:generate": "pnpm --filter @tehen/database db:generate",
     "db:push": "pnpm --filter @tehen/database db:push",
     "db:migrate": "pnpm --filter @tehen/database db:migrate",
-    "db:seed": "pnpm --filter @tehen/database db:seed"
+    "db:seed": "pnpm --filter @tehen/database db:seed",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "turbo": "latest",
-    "typescript": "5.6",
+    "turbo": "2.11.10",
+    "typescript": "5.7.3",
     "eslint": "9",
     "prettier": "3",
     "vitest": "5",
-    "playwright": "1"
+    "playwright": "1",
+    "@playwright/test": "1.64.1"
   },
   "packageManager": "pnpm@9.15.4",
   "pnpm": {
