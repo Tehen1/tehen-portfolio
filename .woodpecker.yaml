@@ -1,0 +1,14 @@
+when:
+  - event: manual
+  - event: pull_request
+  - event: push
+    branch: main
+
+steps:
+  - name: verify
+    image: node:22-bookworm
+    commands:
+      - npm install -g pnpm@9.15.4
+      - pnpm install --frozen-lockfile
+      - DATABASE_URL=postgresql://localhost:5432/validation pnpm --filter @tehen/database exec prisma validate
+      - pnpm db:generate
